@@ -1,8 +1,0 @@
-{
-  "types": ["Бродвеи","Бульдозеры","Вилочные","ГАЗ","Грейдеры","КДМ","Катки","Краны","Легковые","Литой асфальт","Ливнёвка","Мини-погрузчики","Мусоровозы","ПМ","Самосвалы","СНП","Тракторы","Тротуарная","Тягачи","Фанты","Фронтальные погрузчики","Фрезы","Экскаваторы"],
-  "header": {"title":"Учёт автомобилей","subtitle":"Автопарк","icon":"🚗","bg":{"type":"gradient","c1":"#2563eb","c2":"#1e3a8a","angle":135},"fontSize":22,"radius":16,"padding":16},
-  "cards": {"size":"normal","show":{"vin":true,"type":true,"year":true,"seals":true},"radius":12,"stripe":6},
-  "colors": {"accent":"#2563eb","success":"#16a34a","danger":"#dc2626","light":{"bg":"#f3f4f6","card":"#ffffff"},"dark":{"bg":"#0f172a","card":"#1e293b"}},
-  "filters": {"hiddenTypes":[]},
-  "brand": {"tabTitle":"Учёт автомобилей","favicon":"🚗"}
-}
