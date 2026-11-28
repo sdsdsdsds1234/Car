@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Редактор дизайна</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;display:grid;grid-template-columns:360px 1fr;height:100vh;background:#f2f2f7;color:#111827}
+#p{overflow:auto;padding:14px;background:#fff;border-right:1px solid #e5e7eb}
+#p h1{font-size:18px;margin:0 0 4px}#p a{color:#2563eb}
+section{border-top:1px solid #e5e7eb;padding:10px 0}h3{margin:0 0 8px;font-size:15px}
+.fl{display:flex;align-items:center;gap:8px;margin-bottom:6px}.fl>span{flex:0 0 130px;color:#6b7280}
+.fl input[type=text],.fl select{flex:1;min-width:0;padding:6px 8px;border:1px solid #d1d5db;border-radius:8px;font:inherit}
+.fl input[type=range]{flex:1}.fl em{width:28px;font-style:normal;color:#6b7280}.fl input[type=color]{width:44px;height:30px;border:0;padding:0;background:none}
+button{font:inherit;cursor:pointer;border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:6px 10px;margin:0 4px 4px 0}
+.pre button{color:#fff;border:0;text-shadow:0 1px 2px #0006}.emo button{font-size:20px;padding:3px 7px}
+.chip.on{background:#007aff;color:#fff;border-color:#007aff}
+.pri{background:#007aff;color:#fff;border:0}
+#pw{display:flex;flex-direction:column;min-width:0}.bar{padding:8px 12px;display:flex;gap:12px;align-items:center;background:#fff;border-bottom:1px solid #e5e7eb}
+iframe{flex:1;border:0;width:100%;background:#fff}
+@media(max-width:800px){body{grid-template-columns:1fr;grid-template-rows:auto 70vh;height:auto}#p{border:0}}
+</style></head><body>
+<aside id="p"></aside><input type="file" id="fi" accept="image/*" hidden>
+<div id="pw"><div class="bar"><button id="th">🌙 Тёмная тема</button><span>Живой предпросмотр</span></div><iframe id="pv" src="index.html?preview=1"></iframe></div>
+<script>
+if(localStorage.adm!=='126xgc6bwem')location.replace('index.html?login=editor');
+const DEF={"types":["Бродвеи","Бульдозеры","Вилочные","ГАЗ","Грейдеры","КДМ","Катки","Краны","Легковые","Литой асфальт","Ливнёвка","Мини-погрузчики","Мусоровозы","ПМ","Самосвалы","СНП","Тракторы","Тротуарная","Тягачи","Фанты","Фронтальные погрузчики","Фрезы","Экскаваторы"],"header":{"title":"Автопарк","subtitle":"Учёт автомобилей","icon":"🚗","iconImg":"","bgImg":"","bgDim":35,"bg":{"type":"auto","c1":"#007aff","c2":"#5856d6","angle":135},"fontSize":30,"radius":20,"padding":14},"cards":{"size":"normal","show":{"vin":true,"type":true,"year":true,"seals":true},"radius":14,"stripe":4},"colors":{"accent":"#007aff","success":"#34c759","danger":"#ff3b30","light":{"bg":"#f2f2f7","card":"#ffffff"},"dark":{"bg":"#000000","card":"#1c1c1e"}},"filters":{"hiddenTypes":[]},"brand":{"tabTitle":"Учёт автомобилей","favicon":"🚗"}};
+const merge=(a,b)=>{if(!b||typeof b!='object'||Array.isArray(b))return b===undefined?a:b;const o={...a};for(const k in b)o[k]=merge(a?.[k],b[k]);return o};
+const PRE=[['Синий','#2563eb','#1e3a8a'],['Закат','#f97316','#db2777'],['Лес','#166534','#4ade80'],['Огонь','#dc2626','#f59e0b'],['Ночь','#0f172a','#3b82f6'],['Электрик','#06b6d4','#6366f1'],['Ягода','#9d174d','#7c3aed'],['Песок','#b45309','#d6a756']];
+const EMO=['🚗','🚛','🛻','🚜','🚒','🚌','🚐','🚑','🚚','🚕','🚎','🏎️'];
+const F=[['Шапка',[['header.title','Заголовок','text'],['header.subtitle','Подзаголовок','text'],['header.icon','Иконка','text'],['header.bg.type','Фон','sel',{auto:'Системный (Apple)',gradient:'Градиент',solid:'Сплошной'}],['header.bg.c1','Цвет 1','color'],['header.bg.c2','Цвет 2','color'],['header.bg.angle','Угол','range',0,360],['header.fontSize','Размер шрифта','range',14,34],['header.radius','Скругление','range',0,40],['header.padding','Отступы','range',8,40],['header.bgDim','Затемнение картинки','range',0,80]]],
+['Карточки',[['cards.size','Размер','sel',{compact:'Компактный',normal:'Обычный',large:'Большой'}],['cards.show.vin','Показывать VIN','chk'],['cards.show.type','Показывать тип ТС','chk'],['cards.show.year','Показывать год','chk'],['cards.show.seals','Показывать пломбы','chk'],['cards.radius','Скругление','range',0,30],['cards.stripe','Толщина полосы','range',0,16]]],
+['Цвета',[['colors.accent','Акцентный','color'],['colors.success','Успех','color'],['colors.danger','Опасность','color'],['colors.light.bg','Светлая: фон','color'],['colors.light.card','Светлая: карточки','color'],['colors.dark.bg','Тёмная: фон','color'],['colors.dark.card','Тёмная: карточки','color']]],
+['Брендирование',[['brand.tabTitle','Название вкладки','text'],['brand.favicon','Иконка вкладки','text']]]];
+let S=structuredClone(DEF),pt='light';
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
+const set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const send=()=>document.getElementById('pv').contentWindow.postMessage({settings:S,theme:pt},'*');
+let ICO=null;
+function pick(kind){const fi=document.getElementById('fi');fi.onchange=()=>{const f=fi.files[0];fi.value='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{URL.revokeObjectURL(u);const c=document.createElement('canvas'),x=c.getContext('2d');
+    if(kind=='icon'){const m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;c.width=c.height=512;x.drawImage(im,sx,sy,m,m,0,0,512,512);ICO=c.toDataURL('image/png');c.width=c.height=192;x.drawImage(im,sx,sy,m,m,0,0,192,192);S.header.iconImg=c.toDataURL('image/png')}
+    else{const k=Math.min(1,1000/im.width);c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);x.drawImage(im,0,0,c.width,c.height);S.header.bgImg=c.toDataURL('image/jpeg',.72)}
+    build();send()};im.onerror=()=>alert('Не удалось открыть картинку');im.src=u};fi.click()}
+function icons(){const src=ICO||S.header.iconImg;
+  const mk=(n,sz)=>new Promise(r=>{const c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,sz,sz);g.addColorStop(0,S.header.bg.c1);g.addColorStop(1,S.header.bg.c2);x.fillStyle=g;x.fillRect(0,0,sz,sz);
+    const done=()=>c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();r()});
+    if(src){const im=new Image();im.onload=()=>{const p=sz*.1;x.drawImage(im,p,p,sz-2*p,sz-2*p);done()};im.src=src}else{x.font=sz*.6+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(S.header.icon,sz/2,sz*.54);done()}});
+  (async()=>{for(const[n,s]of[['icon-192.png',192],['icon-512.png',512],['apple-touch-icon.png',180]]){await mk(n,s);await new Promise(r=>setTimeout(r,400))}})()}
+function build(){
+  let h='<h1>🎨 Редактор дизайна</h1><a href="index.html">← К приложению</a>';
+  for(const[t,fs]of F){
+    h+=`<section><h3>${t}</h3>`;
+    if(t=='Шапка')h+=`<div class="pre">${PRE.map((p,i)=>`<button data-pr="${i}" style="background:linear-gradient(135deg,${p[1]},${p[2]})">${p[0]}</button>`).join('')}</div><div class="emo">${EMO.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div><div class="imgs"><b>Своя иконка</b><br><button data-u="icon">📷 Из галереи</button><button data-u="icon0">Убрать</button>${S.header.iconImg?' ✓':''}<br><b>Картинка в шапке</b><br><button data-u="bg">📷 Из галереи</button><button data-u="bg0">Убрать</button>${S.header.bgImg?' ✓':''}</div>`;
+    for(const[p,l,k,a,b]of fs){const v=get(p);h+=`<label class="fl"><span>${l}</span>`+(k=='sel'?`<select data-p="${p}">${Object.entries(a).map(([x,y])=>`<option value="${x}"${x==v?' selected':''}>${y}</option>`).join('')}</select>`:k=='chk'?`<input type="checkbox" data-p="${p}"${v?' checked':''}>`:k=='range'?`<input type="range" min="${a}" max="${b}" value="${v}" data-p="${p}"><em>${v}</em>`:`<input type="${k}" value="${esc(v)}" data-p="${p}">`)+'</label>'}
+    h+='</section>';
+  }
+  h+=`<section><h3>Типы ТС и фильтр</h3><div style="display:flex;gap:6px;margin-bottom:6px"><input id="nt" placeholder="Новый тип ТС" style="flex:1;padding:6px 8px;border:1px solid #d1d5db;border-radius:8px;font:inherit"><button data-a="addt" class="pri">Добавить</button></div><button data-a="all">Включить все</button><button data-a="none">Выключить все</button><div>${S.types.map(t=>`<button class="chip${S.filters.hiddenTypes.includes(t)?'':' on'}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></section>
+  <section><h3>Экспорт</h3><button class="pri" data-a="dl">Скачать settings.json</button><label><button onclick="this.nextElementSibling.click()">Загрузить settings.json</button><input id="up" type="file" accept=".json,application/json" hidden></label><button data-a="icons">Иконки для телефона (3 PNG)</button><button data-a="rs">Сбросить к умолчанию</button></section>`;
+  document.getElementById('p').innerHTML=h;
+}
+const P=document.getElementById('p');
+P.oninput=e=>{const t=e.target,p=t.dataset.p;if(!p)return;set(p,t.type=='checkbox'?t.checked:t.type=='range'?+t.value:t.value);if(t.type=='range')t.nextElementSibling.textContent=t.value;send()};
+P.onclick=e=>{const t=e.target.closest('button[data-pr],button[data-e],button[data-t],button[data-a],button[data-u]');if(!t)return;const d=t.dataset;
+  if(d.pr!==undefined){const x=PRE[d.pr];Object.assign(S.header.bg,{type:'gradient',c1:x[1],c2:x[2],angle:135})}
+  else if(d.u){if(d.u=='icon0'){S.header.iconImg='';ICO=null}else if(d.u=='bg0')S.header.bgImg='';else return pick(d.u)}
+  else if(d.e)S.header.icon=d.e;
+  else if(d.t){const h=S.filters.hiddenTypes,i=h.indexOf(d.t);i<0?h.push(d.t):h.splice(i,1)}
+  else if(d.a=='addt'){const v=document.getElementById('nt').value.trim();if(!v)return;if(!S.types.some(x=>x.toLowerCase()==v.toLowerCase()))S.types.push(v);S.types.sort((a,b)=>a.localeCompare(b,'ru'))}
+  else if(d.a=='all')S.filters.hiddenTypes=[];
+  else if(d.a=='none')S.filters.hiddenTypes=[...S.types];
+  else if(d.a=='dl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='settings.json';a.click();return}
+  else if(d.a=='icons'){icons();return}
+  else if(d.a=='rs'){if(!confirm('Сбросить все настройки к умолчанию?'))return;S=structuredClone(DEF)}
+  build();send()};
+P.onchange=e=>{if(e.target.id!='up')return;const r=new FileReader();r.onload=()=>{try{S=structuredClone(merge(DEF,JSON.parse(r.result)));build();send()}catch{alert('Файл не похож на settings.json')}};r.readAsText(e.target.files[0])};
+document.getElementById('th').onclick=e=>{pt=pt=='dark'?'light':'dark';e.target.textContent=pt=='dark'?'☀️ Светлая тема':'🌙 Тёмная тема';send()};
+addEventListener('message',e=>{if(e.data=='ready')send()});
+(async()=>{try{S=structuredClone(merge(DEF,await(await fetch('settings.json?'+Date.now())).json()))}catch{}build();send()})();
+</script></body></html>
